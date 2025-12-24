@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aprendizaje de IA</title>
+  <style>
+    body {margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;color:#333;}
+    header {background:#2563eb;color:white;padding:20px;display:flex;align-items:center;justify-content:space-between;}
+    nav a {color:white;margin:0 10px;text-decoration:none;font-weight:bold;}
+    section {padding:40px 20px;max-width:900px;margin:auto;}
+    .cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;}
+    .card {background:white;padding:20px;border-radius:8px;box-shadow:0 4px 10px rgba(0,0,0,0.1);}
+    footer {background:#111827;color:#9ca3af;text-align:center;padding:20px;}
+    button {background:#2563eb;color:white;border:none;padding:10px 20px;border-radius:6px;cursor:pointer;margin:4px;}
+    button:hover {background:#1d4ed8;}
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Aprendizaje de IA</h1>
+    <p>Un sitio web sobre Inteligencia Artificial</p>
+    <nav>
+      <a href="#inicio">Inicio</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </div>
+  <div style="font-weight:bold;font-size:20px;">X.AI</div>
+</header>
+
+<section id="inicio">
+  <h2>Inicio</h2>
+  <p>Aprendizaje de IA es importante para conocer lo que puede hacer la IA.</p>
+  <button id="btnEmpezar">Empezar</button>
+</section>
+
+<section id="juego" style="display:none;">
+  <h2>🎮 Juego por Niveles: Robot y Meta</h2>
+  <p id="nivelTexto"></p>
+
+  <div class="card" style="text-align:center;">
+    <div id="tablero" style="position:relative;width:200px;height:200px;border:4px solid #000;margin:15px auto;border-radius:6px;box-shadow:0 0 12px rgba(0,0,0,0.7);
+    background:
+      linear-gradient(45deg,#000 25%,transparent 25%),
+      linear-gradient(-45deg,#000 25%,transparent 25%),
+      linear-gradient(45deg,transparent 75%,#000 75%),
+      linear-gradient(-45deg,transparent 75%,#000 75%);
+    background-size:40px 40px;
+    background-position:0 0,0 20px,20px -20px,-20px 0px;">
+      <div id="robot" style="position:absolute;width:40px;height:40px;background:#2563eb;color:white;display:flex;align-items:center;justify-content:center;border-radius:6px;">🤖</div>
+      <div id="meta" style="position:absolute;width:40px;height:40px;background:#16a34a;color:white;display:flex;align-items:center;justify-content:center;border-radius:6px;">🏁</div>
+      <div id="obstaculos"></div>
+    </div>
+
+    <button data-move="adelante">Adelante</button>
+    <button data-move="derecha">Derecha</button>
+    <button data-move="atras">Atrás</button>
+    <button data-move="izquierda">Izquierda</button>
+
+    <p id="estadoJuego" style="margin-top:10px;font-weight:bold;"></p>
+  </div>
+</section>
+
+<section id="servicios">
+  <h2>Servicios</h2>
+  <div class="cards">
+    <div class="card"><h3>Educación</h3><p>La educación en IA enseña a comprender, usar y crear tecnologías inteligentes de forma responsable.</p></div>
+    <div class="card"><h3>Práctica</h3><p>La práctica en IA permite aplicar conocimientos mediante juegos, retos y experimentos reales.</p></div>
+    <div class="card"><h3>Futuro</h3><p>La IA en el futuro será muy importante debido a su amplio uso en la vida diaria y la tecnología.</p></div>
+  </div>
+</section>
+
+<section id="contacto">
+  <h2>Contacto</h2>
+  <p>RonnieryRosario1@gmail.com</p>
+</section>
+
+<footer>
+  <p>© 2025 Aprendizaje de IA</p>
+</footer>
+
+<script>
+  const niveles = [
+    { robot:{x:0,y:0}, meta:{x:160,y:160}, obstaculos:[{x:80,y:80}], texto:'Nivel 1: Llega a la meta evitando el obstáculo.' },
+    { robot:{x:0,y:160}, meta:{x:160,y:0}, obstaculos:[{x:80,y:80},{x:40,y:80}], texto:'Nivel 2: Hay más obstáculos.' },
+    { robot:{x:80,y:0}, meta:{x:80,y:160}, obstaculos:[{x:40,y:40},{x:120,y:120},{x:80,y:80}], texto:'Nivel 3: Planea bien tu camino.' }
+  ];
+
+  let nivelActual = 0;
+  let x = 0;
+  let y = 0;
+  const paso = 40;
+
+  function mostrarHerramienta() {
+    const juego = document.getElementById('juego');
+    if (!juego) return;
+    juego.style.display = 'block';
+    juego.scrollIntoView({ behavior: 'smooth' });
+    nivelActual = 0;
+    iniciarNivel();
+  }
+
+  function iniciarNivel() {
+    const robotEl = document.getElementById('robot');
+    const metaEl = document.getElementById('meta');
+    const nivelTexto = document.getElementById('nivelTexto');
+    const estadoJuego = document.getElementById('estadoJuego');
+    const cont = document.getElementById('obstaculos');
+
+    if (!robotEl || !metaEl || !nivelTexto || !estadoJuego || !cont) return;
+
+    const nivel = niveles[nivelActual];
+    nivelTexto.innerText = nivel.texto;
+    estadoJuego.innerText = '';
+
+    x = nivel.robot.x;
+    y = nivel.robot.y;
+    robotEl.style.left = x + 'px';
+    robotEl.style.top = y + 'px';
+    metaEl.style.left = nivel.meta.x + 'px';
+    metaEl.style.top = nivel.meta.y + 'px';
+
+    cont.innerHTML = '';
+    nivel.obstaculos.forEach(o => {
+      const d = document.createElement('div');
+      d.style.position = 'absolute';
+      d.style.left = o.x + 'px';
+      d.style.top = o.y + 'px';
+      d.style.width = '40px';
+      d.style.height = '40px';
+      d.style.background = '#dc2626';
+      d.style.borderRadius = '6px';
+      d.style.display = 'flex';
+      d.style.alignItems = 'center';
+      d.style.justifyContent = 'center';
+      d.innerText = '⛔';
+      cont.appendChild(d);
+    });
+  }
+
+  function mover(dir) {
+    let nx = x;
+    let ny = y;
+
+    if (dir === 'adelante' && y > 0) ny -= paso;
+    if (dir === 'atras' && y < 160) ny += paso;
+    if (dir === 'izquierda' && x > 0) nx -= paso;
+    if (dir === 'derecha' && x < 160) nx += paso;
+
+    const nivel = niveles[nivelActual];
+    if (nivel.obstaculos.some(o => o.x === nx && o.y === ny)) {
+      const estado = document.getElementById('estadoJuego');
+      estado.innerText = '💥 ¡Perdiste! Tocaste un obstáculo.';
+      estado.style.color = 'red';
+      // Reiniciar el nivel después de un momento
+      setTimeout(() => {
+        estado.style.color = '';
+        iniciarNivel();
+      }, 1000);
+      return;
+    }
+
+    x = nx; y = ny;
+    const robotEl = document.getElementById('robot');
+    if (robotEl) {
+      robotEl.style.left = x + 'px';
+      robotEl.style.top = y + 'px';
+    }
+
+    if (x === nivel.meta.x && y === nivel.meta.y) {
+      document.getElementById('estadoJuego').innerText = '🎉 ¡Nivel superado!';
+      nivelActual++;
+      if (nivelActual < niveles.length) {
+        setTimeout(iniciarNivel, 800);
+      } else {
+        document.getElementById('nivelTexto').innerText = '🏆 ¡Completaste todos los niveles!';
+      }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('btnEmpezar').addEventListener('click', mostrarHerramienta);
+    document.querySelectorAll('button[data-move]').forEach(btn => {
+      btn.addEventListener('click', () => mover(btn.dataset.move));
+    });
+  });
+</script>
+</body>
+</html>
